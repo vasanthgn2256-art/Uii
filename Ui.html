@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hex Payment Gateway</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Colors */
+            --bg-app: #eef2f9;
+            --bg-header: #1e1b4b;
+            --bg-header-light: #312e81;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --text-blue: #818cf8;
+            --primary-purple: #6d28d9;
+            --primary-light: #ede9fe;
+            --success-green: #10b981;
+            --success-bg: #ecfdf5;
+            --danger-red: #ef4444;
+            --danger-bg: #fef2f2;
+            --border-light: #e2e8f0;
+            
+            /* 3D Shadows & Effects */
+            --shadow-3d-card: 0 25px 50px -12px rgba(30, 27, 75, 0.1), 0 10px 20px -10px rgba(0,0,0,0.05);
+            --shadow-3d-header: 0 15px 35px -5px rgba(30, 27, 75, 0.4);
+            --shadow-qr: inset 0 2px 4px rgba(0,0,0,0.05), 0 15px 30px -5px rgba(0,0,0,0.08);
+            --shadow-btn-3d: 0 6px 15px rgba(99, 102, 241, 0.2), inset 0 2px 2px rgba(255,255,255,0.4);
+            
+            --radius-xl: 32px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-app);
+            position: relative;
+            padding-bottom: 40px;
+        }
+
+        /* --- HEADER --- */
+        .header-section {
+            background: linear-gradient(135deg, var(--bg-header) 0%, var(--bg-header-light) 100%);
+            padding: 24px 20px 60px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            color: white;
+            position: relative;
+            box-shadow: var(--shadow-3d-header);
+            overflow: hidden;
+        }
+
+        /* Ambient Glow in Header */
+        .header-section::before {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(255,255,255,0) 60%);
+            top: -100px; right: -100px;
+            border-radius: 50%;
+            filter: blur(30px);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 14px; }
+
+        /* 3D Glowing Logo */
+        .logo-icon {
+            width: 46px; height: 46px;
+            background: linear-gradient(135deg, #ffffff, #e0e7ff);
+            border-radius: 14px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3), inset 0 -2px 5px rgba(0,0,0,0.1);
+            transform: rotate(-5deg);
+        }
+
+        .header-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #e0e7ff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 3D Cancel Button */
+        .cancel-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            font-size: 16px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .cancel-btn:hover { 
+            background: rgba(239, 68, 68, 0.2); 
+            border-color: rgba(239, 68, 68, 0.5); 
+            transform: scale(1.1) rotate(90deg); 
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+        .cancel-btn:active { transform: scale(0.9) rotate(90deg); }
+
+        .amount-display { text-align: center; position: relative; z-index: 2; }
+
+        .amount-label {
+            font-size: 12px; font-weight: 700; letter-spacing: 2px;
+            color: #a5b4fc; margin-bottom: 12px; text-transform: uppercase;
+        }
+
+        .amount-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 52px; font-weight: 800; color: #ffffff;
+            display: flex; justify-content: center; align-items: flex-start; gap: 4px;
+            line-height: 1; margin-bottom: 20px;
+            text-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+        .amount-value span { font-size: 32px; margin-top: 6px; }
+
+        .txn-id {
+            display: inline-block; background: rgba(0,0,0,0.3);
+            padding: 8px 18px; border-radius: 20px; font-family: monospace;
+            font-size: 13px; color: #c7d2fe; border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            padding: 0 16px; margin-top: -30px;
+            position: relative; z-index: 10;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* 3D Cards */
+        .card {
+            background: var(--bg-card); border-radius: var(--radius-xl);
+            padding: 26px; box-shadow: var(--shadow-3d-card);
+            border: 1px solid rgba(255,255,255,0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Card top highlight for 3D effect */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.8), transparent);
+        }
+
+        .card-title {
+            font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 800;
+            color: var(--primary-purple); letter-spacing: 1px; text-transform: uppercase;
+            display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+        }
+
+        /* 3D QR Code */
+        .qr-container {
+            position: relative; width: 230px; height: 230px;
+            margin: 0 auto 24px; display: flex; justify-content: center; align-items: center;
+            background: #ffffff; border-radius: 24px; box-shadow: var(--shadow-qr);
+        }
+
+        /* Corner Brackets */
+        .corner { position: absolute; width: 28px; height: 28px; border-color: #818cf8; border-style: solid; z-index: 2; transition: all 0.3s ease; }
+        .card:hover .corner { border-color: var(--primary-purple); transform: scale(1.1); }
+        .top-left { top: -8px; left: -8px; border-width: 4px 0 0 4px; border-radius: 10px 0 0 0; }
+        .top-right { top: -8px; right: -8px; border-width: 4px 4px 0 0; border-radius: 0 10px 0 0; }
+        .bottom-left { bottom: -8px; left: -8px; border-width: 0 0 4px 4px; border-radius: 0 0 0 10px; }
+        .bottom-right { bottom: -8px; right: -8px; border-width: 0 4px 4px 0; border-radius: 0 0 10px 0; }
+
+        .qr-image { width: 195px; height: 195px; object-fit: contain; border-radius: 12px; }
+
+        .download-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; padding: 16px;
+            background: #f8fafc; border: 1.5px solid #c7d2fe; color: var(--primary-purple);
+            font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 15px;
+            border-radius: 16px; cursor: pointer;
+            box-shadow: var(--shadow-btn-3d);
+            transition: all 0.2s ease;
+        }
+        .download-btn:hover { background: var(--primary-light); border-color: var(--primary-purple); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(109, 40, 217, 0.15); }
+        .download-btn:active { transform: translateY(1px); box-shadow: none; }
+
+        /* Timer */
+        .timer-box {
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            border-radius: var(--radius-lg); padding: 18px;
+            display: flex; align-items: center; gap: 18px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.02), inset -2px -2px 5px rgba(255,255,255,1);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .hourglass-icon {
+            width: 52px; height: 52px; background: linear-gradient(135deg, var(--primary-purple), #4c1d95);
+            border-radius: 16px; display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 22px;
+            box-shadow: 0 8px 20px rgba(109, 40, 217, 0.35), inset 0 2px 4px rgba(255,255,255,0.2);
+        }
+        .timer-label { font-size: 12px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 4px; }
+        .timer-value { font-family: 'Manrope', sans-serif; font-size: 28px; font-weight: 800; color: var(--text-main); letter-spacing: 1px; }
+
+        /* Pay Via App */
+        .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .app-btn {
+            background: #ffffff; border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg); padding: 14px;
+            display: flex; align-items: center; gap: 12px; cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02), inset 0 -2px 5px rgba(0,0,0,0.02);
+        }
+        .app-btn:hover { background: #ffffff; border-color: #cbd5e1; transform: translateY(-3px); box-shadow: 0 12px 20px -8px rgba(0,0,0,0.1); }
+        .app-btn:active { transform: translateY(0); }
+
+        .app-icon { width: 36px; height: 36px; object-fit: contain; border-radius: 10px; }
+        
+        .fampay-icon { background: #fff7ed; display: flex; justify-content: center; align-items: center; color: #f97316; font-size: 18px; box-shadow: inset 0 2px 4px rgba(249, 115, 22, 0.1); }
+        .phonepe-icon { background: #f5f3ff; color: #5f259f; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: inset 0 2px 4px rgba(95, 37, 159, 0.1); }
+
+        .app-name { font-size: 15px; font-weight: 800; color: var(--text-main); font-family: 'Manrope', sans-serif; }
+        .app-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+        /* --- MODERN SUCCESS MODAL --- */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: all 0.4s ease;
+            padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .success-card {
+            background: var(--bg-card); width: 100%; max-width: 360px;
+            border-radius: 36px; padding: 36px 28px;
+            text-align: center; box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4);
+            transform: translateY(40px) scale(0.9);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .modal-overlay.active .success-card { transform: translateY(0) scale(1); }
+
+        .success-icon-wrapper {
+            width: 88px; height: 88px; background: var(--success-bg);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            margin: 0 auto 24px; position: relative;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+        }
+        .success-icon-wrapper::before {
+            content: ''; position: absolute; inset: -12px; border-radius: 50%;
+            border: 2px solid var(--success-green); opacity: 0;
+            animation: pulseRing 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+        @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        .success-icon-wrapper svg {
+            width: 44px; height: 44px; color: var(--success-green); stroke-width: 3;
+            stroke-dasharray: 50; stroke-dashoffset: 50;
+            animation: drawCheck 0.6s ease forwards 0.3s;
+        }
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+        .success-title { font-family: 'Manrope', sans-serif; font-size: 26px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        .success-subtitle { font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 28px; font-weight: 500; }
+        .success-amount { font-family: 'Manrope', sans-serif; font-size: 36px; font-weight: 800; color: var(--text-main); margin-bottom: 28px; display: flex; justify-content: center; align-items: center; gap: 4px; }
+
+        .success-details {
+            background: #f8fafc; border-radius: 20px; padding: 18px; margin-bottom: 28px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid var(--border-light);
+        }
+        .detail-row { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+        .detail-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .detail-value { font-size: 14px; font-weight: 800; color: var(--text-main); font-family: 'Manrope', sans-serif; }
+
+        .close-modal-btn {
+            width: 100%; padding: 18px; background: linear-gradient(135deg, var(--primary-purple), #4c1d95);
+            color: white; border: none; border-radius: 18px; font-family: 'Manrope', sans-serif;
+            font-size: 16px; font-weight: 800; cursor: pointer; transition: all 0.2s ease;
+            box-shadow: 0 10px 25px rgba(109, 40, 217, 0.4);
+        }
+        .close-modal-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(109, 40, 217, 0.5); }
+
+        /* --- CANCEL LOADING MODAL --- */
+        .cancel-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 200; display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: all 0.3s ease;
+        }
+        .cancel-overlay.active { opacity: 1; visibility: visible; }
+
+        .cancel-box {
+            background: var(--bg-card); padding: 36px 44px; border-radius: 28px;
+            display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .cancel-overlay.active .cancel-box { transform: scale(1); }
+
+        .spinner {
+            width: 44px; height: 44px; border: 4px solid var(--primary-light);
+            border-top-color: var(--primary-purple); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .cancel-text { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 800; color: var(--text-main); }
+
+        /* --- CUSTOM TOAST NOTIFICATION --- */
+        .custom-toast {
+            position: fixed; top: 24px; left: 50%;
+            transform: translateX(-50%) translateY(-150%);
+            background: var(--bg-card); border-radius: 20px; padding: 18px 28px;
+            display: flex; align-items: center; gap: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15), 0 5px 15px rgba(0, 0, 0, 0.05);
+            z-index: 1000; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+            opacity: 0; border: 1px solid rgba(255,255,255,0.8);
+            width: max-content; max-width: 90%;
+        }
+        .custom-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .toast-icon {
+            width: 36px; height: 36px; background: var(--danger-bg); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--danger-red); flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);
+        }
+        .toast-icon svg { width: 18px; height: 18px; stroke-width: 3; }
+        .toast-message { font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800; color: var(--text-main); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="header-section">
+            <div class="header-top">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="#1e1b4b"/>
+                        </svg>
+                    </div>
+                    <span class="header-title">Hex Payment Gateway</span>
+                </div>
+                <!-- Cancel Button -->
+                <button class="cancel-btn" onclick="triggerCancel()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="amount-display">
+                <div class="amount-label">Amount to Pay</div>
+                <div class="amount-value"><span>₹</span>1.00</div>
+                <div class="txn-id"># ZUF4CFE9B2107CD7CC</div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT CARDS -->
+        <main class="main-content">
+            
+            <!-- QR Card -->
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-qrcode"></i> Scan & Pay</div>
+                <div class="qr-container">
+                    <div class="corner top-left"></div>
+                    <div class="corner top-right"></div>
+                    <div class="corner bottom-left"></div>
+                    <div class="corner bottom-right"></div>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ZUF4CFE9B2107CD7CC&color=1e1b4b" alt="QR Code" class="qr-image">
+                </div>
+                <!-- Trigger the success modal here for demonstration -->
+                <button class="download-btn" onclick="openSuccessModal()">
+                    <i class="fa-solid fa-download"></i> Download QR
+                </button>
+            </div>
+
+            <!-- Timer Card -->
+            <div class="card">
+                <div class="card-title"><i class="fa-regular fa-clock"></i> Session Timer</div>
+                <div class="timer-box">
+                    <div class="hourglass-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="timer-text">
+                        <span class="timer-label">EXPIRES IN</span>
+                        <span class="timer-value">07:30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pay Via App Card -->
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> Pay via App</div>
+                <div class="app-grid">
+                    
+                    <button class="app-btn">
+                        <svg class="app-icon" viewBox="0 0 123.84 104.9" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M65.7,63.18l30.4-52.66l16.56,9.56c10.69,6.17,14.36,19.85,8.18,30.54l-17.12,29.65c-3.86,6.68-12.4,8.97-19.09,5.12l-15.37-8.87C64.6,73.81,63,67.84,65.7,63.18L65.7,63.18z" fill="#EA4335"/>
+                            <path d="M62.46,26.62l-37.82,65.5l16.56,9.56c10.69,6.17,24.37,2.51,30.54-8.18l24.53-42.49c3.86-6.68,1.57-15.23-5.12-19.09l-15.37-8.87C71.12,20.35,65.16,21.95,62.46,26.62L62.46,26.62z" fill="#FDBD00"/>
+                            <path d="M96.1,10.51L84.38,3.75C71.02-3.97,53.93,0.61,46.21,13.98L24.47,51.62c-3.86,6.68-1.57,15.23,5.12,19.09l11.72,6.76c6.68,3.86,15.23,1.57,19.09-5.12l25.95-44.95l0,0c5.39-9.34,17.33-12.53,26.66-7.14L96.1,10.51L96.1,10.51z M96.1,10.51L96.1,10.51L96.1,10.51L96.1,10.51z" fill="#2DA94F"/>
+                            <path d="M49.58,25.01l-12.93-7.45c-5.76-3.32-13.13-1.35-16.46,4.4L4.67,48.77c-7.64,13.2-3.11,30.08,10.12,37.7l9.85,5.67l11.94,6.88l5.18,2.98c-9.2-6.16-12.12-18.5-6.5-28.21l4.02-6.94l14.71-25.42C57.32,35.69,55.35,28.33,49.58,25.01L49.58,25.01z" fill="#4285F4"/>
+                        </svg>
+                        <div class="app-text"><span class="app-name">GPay</span><span class="app-sub">Tap to open</span></div>
+                    </button>
+
+                    <button class="app-btn">
+                        <svg class="app-icon" viewBox="0 0 122.88 45.88" xmlns="http://www.w3.org/2000/svg" style="enable-background:new 0 0 122.88 45.88">
+                            <style type="text/css">.st0{fill-rule:evenodd;clip-rule:evenodd;fill:#0E8635;}.st1{fill-rule:evenodd;clip-rule:evenodd;fill:#E97208;}.st2{fill:#66686C;}</style>
+                            <g>
+                                <polygon class="st0" points="114.56,0.06 122.88,16.61 105.38,33.17 107.46,25.66 117.03,16.61 112.48,7.56 114.56,0.06"/>
+                                <polygon class="st1" points="108.71,0.06 117.03,16.61 99.52,33.17 108.71,0.06"/>
+                                <path class="st2" d="M1.28,39.45h0.97l-0.9,3.75c-0.13,0.56-0.11,0.98,0.08,1.26c0.18,0.28,0.53,0.42,1.03,0.42 c0.5,0,0.9-0.14,1.22-0.42c0.32-0.28,0.54-0.7,0.68-1.26l0.9-3.75h0.98L5.31,43.3c-0.2,0.84-0.56,1.46-1.07,1.88 c-0.51,0.42-1.18,0.62-2.01,0.62c-0.83,0-1.4-0.21-1.71-0.62c-0.31-0.41-0.36-1.04-0.16-1.88L1.28,39.45L1.28,39.45z M94.04,33.03 h-6.58L96.61,0h6.58L94.04,33.03L94.04,33.03z M39.34,30.96c-0.36,1.3-1.56,2.22-2.91,2.22H2.5c-0.93,0-1.62-0.32-2.07-0.94 c-0.45-0.63-0.55-1.41-0.28-2.34L8.42,0.09l6.58,0L7.62,26.72h26.33l7.39-26.63l6.58,0L39.34,30.96L39.34,30.96L39.34,30.96z M90.63,1.04c-0.45-0.63-1.16-0.94-2.11-0.94l-36.17,0l-1.78,6.48l32.9,0l-1.92,6.91H55.22v-0.02h-6.58l-5.46,19.72l6.58,0 l3.66-13.23h29.58c0.93,0,1.8-0.31,2.61-0.94c0.81-0.63,1.35-1.41,1.6-2.34l3.66-13.23C91.17,2.46,91.08,1.67,90.63,1.04 L90.63,1.04L90.63,1.04z M117.8,45.63l1.48-6.18h3.36l-0.2,0.85h-2.38l-0.37,1.55h2.38l-0.21,0.88h-2.38l-0.48,2h2.38l-0.21,0.9 H117.8L117.8,45.63z M117.7,40.95c-0.22-0.24-0.47-0.42-0.75-0.54c-0.28-0.12-0.59-0.18-0.93-0.18c-0.66,0-1.25,0.22-1.76,0.65 c-0.52,0.43-0.86,1-1.02,1.69c-0.16,0.67-0.09,1.22,0.21,1.65c0.3,0.43,0.75,0.65,1.37,0.65c0.36,0,0.71-0.07,1.06-0.2 c0.35-0.13,0.71-0.33,1.07-0.59l-0.27,1.14c-0.31,0.19-0.63,0.34-0.96,0.43s-0.68,0.14-1.04,0.14c-0.46,0-0.87-0.08-1.22-0.23 c-0.35-0.15-0.64-0.38-0.87-0.68c-0.22-0.29-0.37-0.64-0.43-1.04c-0.06-0.4-0.04-0.83,0.07-1.28s0.29-0.88,0.54-1.28 c0.25-0.4,0.57-0.75,0.94-1.05c0.37-0.3,0.77-0.53,1.19-0.69c0.42-0.16,0.86-0.23,1.31-0.23c0.35,0,0.68,0.05,0.97,0.16 s0.57,0.27,0.82,0.48L117.7,40.95L117.7,40.95z M110.29,45.63l-0.3-1.59h-2.39l-1.08,1.59h-1.03l4.46-6.43l1.38,6.43H110.29 L110.29,45.63z M108.16,43.2h1.68l-0.28-1.41c-0.01-0.09-0.03-0.19-0.04-0.31s-0.02-0.25-0.02-0.39c-0.07,0.13-0.13,0.26-0.2,0.38 c-0.06,0.12-0.13,0.22-0.19,0.32L108.16,43.2L108.16,43.2z M102.19,45.63l1.48-6.18h3.36l-0.2,0.85h-2.38l-0.37,1.54h2.38 l-0.21,0.88h-2.38l-0.7,2.91H102.19L102.19,45.63z M99.04,42.87l-0.66,2.77h-0.92l1.48-6.18h1.37c0.4,0,0.7,0.03,0.91,0.08 c0.21,0.05,0.38,0.14,0.5,0.27c0.15,0.15,0.25,0.34,0.29,0.58c0.04,0.24,0.03,0.5-0.03,0.78c-0.12,0.5-0.33,0.88-0.63,1.16 c-0.3,0.28-0.69,0.45-1.15,0.5l1.4,2.81h-1.11l-1.34-2.77H99.04L99.04,42.87z M99.29,42.08h0.18c0.52,0,0.88-0.06,1.08-0.19 c0.2-0.12,0.34-0.34,0.41-0.66c0.08-0.34,0.05-0.58-0.1-0.72c-0.15-0.14-0.47-0.21-0.96-0.21h-0.18L99.29,42.08L99.29,42.08z M92.98,45.63l1.48-6.18h3.36l-0.2,0.85h-2.38l-0.37,1.55h2.38l-0.21,0.88h-2.38l-0.48,2h2.38l-0.22,0.9H92.98L92.98,45.63z M91.91,40.3l-1.28,5.33h-0.98l1.28-5.33h-1.6l0.2-0.85h4.17l-0.2,0.85H91.91L91.91,40.3z M81.92,45.63l1.54-6.43l2.92,3.78 c0.08,0.11,0.16,0.22,0.23,0.34c0.08,0.12,0.16,0.26,0.24,0.41l1.03-4.29h0.91l-1.54,6.42l-2.99-3.85 c-0.08-0.1-0.15-0.21-0.22-0.33c-0.07-0.12-0.13-0.24-0.19-0.36l-1.03,4.3H81.92L81.92,45.63z M79.53,45.63l1.48-6.18h0.98 l-1.48,6.18H79.53L79.53,45.63z M72.29,44.39l0.87-0.37c0.01,0.28,0.09,0.49,0.26,0.63c0.16,0.14,0.4,0.22,0.71,0.22 c0.29,0,0.54-0.08,0.75-0.25s0.35-0.39,0.42-0.67c0.09-0.36-0.13-0.69-0.65-0.97c-0.07-0.04-0.13-0.07-0.17-0.09 c-0.58-0.33-0.96-0.63-1.11-0.9c-0.16-0.27-0.19-0.6-0.09-0.99c0.12-0.5,0.38-0.91,0.79-1.22c0.41-0.31,0.88-0.47,1.42-0.47 c0.44,0,0.79,0.09,1.05,0.26c0.26,0.18,0.4,0.43,0.44,0.76l-0.86,0.41c-0.08-0.19-0.17-0.34-0.3-0.43 c-0.12-0.09-0.28-0.13-0.46-0.13c-0.26,0-0.49,0.07-0.68,0.21c-0.19,0.14-0.31,0.33-0.37,0.57c-0.09,0.37,0.17,0.72,0.77,1.04 c0.05,0.03,0.08,0.04,0.11,0.06c0.53,0.28,0.87,0.56,1.03,0.83c0.16,0.27,0.19,0.6,0.09,1.01c-0.14,0.59-0.43,1.05-0.87,1.4 c-0.44,0.34-0.97,0.52-1.58,0.52c-0.51,0-0.91-0.12-1.17-0.36C72.42,45.19,72.29,44.85,72.29,44.39L72.29,44.39z M71.27,40.3 L70,45.63h-0.98l1.28-5.33h-1.6l0.21-0.85h4.17l-0.2,0.85H71.27L71.27,40.3z M61.28,45.63l1.54-6.43l2.92,3.78 c0.08,0.11,0.16,0.22,0.23,0.34c0.08,0.12,0.16,0.26,0.24,0.41l1.03-4.29h0.91l-1.54,6.42l-2.99-3.85 c-0.08-0.1-0.15-0.21-0.22-0.33c-0.07-0.12-0.13-0.24-0.19-0.36l-1.03,4.3H61.28L61.28,45.63z M56.79,45.63l1.48-6.18h3.36 l-0.2,0.85h-2.38l-0.37,1.55h2.38l-0.21,0.88h-2.38l-0.48,2h2.38l-0.22,0.9H56.79L56.79,45.63z M55.16,42.58 c0-0.05,0.01-0.18,0.04-0.4c0.02-0.18,0.04-0.33,0.05-0.45c-0.06,0.14-0.13,0.28-0.21,0.42c-0.08,0.14-0.17,0.28-0.27,0.43 l-2.37,3.29l-0.77-3.36c-0.03-0.14-0.06-0.27-0.07-0.4c-0.02-0.13-0.03-0.26-0.03-0.38c-0.03,0.13-0.08,0.26-0.13,0.41 c-0.05,0.14-0.11,0.29-0.19,0.45l-1.38,3.04h-0.9l2.97-6.45l0.84,3.9c0.01,0.06,0.03,0.17,0.05,0.31c0.02,0.14,0.05,0.32,0.08,0.53 c0.1-0.18,0.24-0.4,0.43-0.68c0.05-0.07,0.09-0.13,0.11-0.17l2.67-3.9l-0.09,6.45H55.1L55.16,42.58L55.16,42.58z M45.82,45.63 l0.68-2.83l-1.23-3.35h1.03l0.76,2.1c0.02,0.05,0.04,0.13,0.06,0.21c0.02,0.09,0.05,0.18,0.07,0.28c0.06-0.1,0.13-0.19,0.19-0.28 s0.13-0.17,0.19-0.24l1.79-2.07h0.98l-2.88,3.35l-0.68,2.83H45.82L45.82,45.63z M43.38,45.63l-0.3-1.59h-2.39l-1.08,1.59h-1.03 l4.46-6.43l1.38,6.43H43.38L43.38,45.63z M41.25,43.2h1.68l-0.28-1.41c-0.01-0.09-0.03-0.19-0.04-0.31 c-0.01-0.12-0.02-0.25-0.02-0.39c-0.06,0.13-0.13,0.26-0.2,0.38c-0.06,0.12-0.13,0.22-0.19,0.32L41.25,43.2L41.25,43.2z M36.96,42.86l-0.66,2.78h-0.92l1.48-6.18h1.48c0.44,0,0.76,0.02,0.95,0.07c0.19,0.05,0.36,0.13,0.48,0.24 c0.15,0.14,0.26,0.34,0.3,0.58c0.05,0.24,0.04,0.51-0.03,0.8c-0.07,0.29-0.19,0.56-0.35,0.81c-0.17,0.25-0.36,0.44-0.58,0.58 c-0.18,0.11-0.38,0.19-0.6,0.24s-0.55,0.07-0.99,0.07H36.96L36.96,42.86z M37.21,42.03h0.25c0.54,0,0.92-0.06,1.13-0.18 c0.21-0.12,0.35-0.33,0.43-0.64c0.08-0.33,0.04-0.56-0.12-0.7s-0.5-0.2-1.02-0.2h-0.25L37.21,42.03L37.21,42.03z M26.59,45.63 l1.48-6.18h1.32c0.86,0,1.45,0.04,1.78,0.13c0.33,0.09,0.6,0.24,0.81,0.45c0.28,0.27,0.46,0.62,0.54,1.05 c0.08,0.43,0.05,0.92-0.08,1.47c-0.13,0.55-0.34,1.04-0.62,1.46s-0.63,0.77-1.04,1.05c-0.31,0.21-0.65,0.36-1.01,0.45 c-0.36,0.09-0.89,0.13-1.6,0.13H26.59L26.59,45.63z M27.79,44.72h0.82c0.45,0,0.8-0.03,1.04-0.09c0.24-0.06,0.46-0.17,0.67-0.31 c0.28-0.2,0.51-0.45,0.69-0.75c0.19-0.3,0.33-0.64,0.42-1.04c0.09-0.39,0.12-0.74,0.08-1.04c-0.04-0.3-0.15-0.55-0.33-0.75 c-0.14-0.15-0.31-0.25-0.54-0.31c-0.22-0.06-0.59-0.09-1.09-0.09h-0.71L27.79,44.72L27.79,44.72z M22.1,45.63l1.48-6.18h3.36 l-0.2,0.85h-2.38l-0.37,1.55h2.38l-0.21,0.88h-2.38l-0.48,2h2.38l-0.22,0.9H22.1L22.1,45.63z M19.71,45.63l1.48-6.18h0.98 l-1.48,6.18H19.71L19.71,45.63z M15.27,45.63l1.48-6.18h3.36l-0.2,0.85h-2.38l-0.37,1.54h2.38l-0.21,0.88h-2.38l-0.7,2.91H15.27 L15.27,45.63z M12.89,45.63l1.48-6.18h0.98l-1.48,6.18H12.89L12.89,45.63z M6.1,45.63l1.54-6.43l2.92,3.78 c0.08,0.11,0.16,0.22,0.23,0.34c0.08,0.12,0.16,0.26,0.24,0.41l1.03-4.29h0.91l-1.54,6.42l-2.98-3.85 c-0.08-0.1-0.15-0.21-0.22-0.33c-0.07-0.12-0.13-0.24-0.19-0.36L7,45.63H6.1L6.1,45.63z"/>
+                            </g>
+                        </svg>
+                        <div class="app-text"><span class="app-name">Paytm</span><span class="app-sub">Tap to open</span></div>
+                    </button>
+
+                    <button class="app-btn">
+                        <div class="app-icon fampay-icon">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14.828 23.971a.206.206 0 01-.233-.016c-.646-.407-3.892-2.571-6.089-5.288-1.34-1.677 3.783-4.173 3.783-3.844.005 1.782.5 6.467 2.603 8.747a.268.268 0 01-.013.356l-.051.035 M13.48 13.082l4.659-2.119a4.386 4.386 0 002.542-2.636l.581-1.634a.174.174 0 00-.11-.222.171.171 0 00-.125 0l-8.897 3.771.033-.142a.902.902 0 01.439-.626c1.505-.927 6.903-3.686 6.903-3.686a6.592 6.592 0 003.53-4.112L23.444.28a.225.225 0 00-.153-.268.222.222 0 00-.144 0s-8.123 3.156-10.734 4.425C9.8 5.707 7.126 7.34 6.2 12.142c-.376 1.945.313 3.592 1.607 5.46-.006-1.836 4.637-4.02 5.673-4.52z M2.026 4.86C1.289 4.299.662 4.25.553 4.299c-.049-.174.846-.597.956-.707.362-.346.565-.804.988-1.098.863-.611 1.93-.424 2.824.064.455.25 1.709 1.071 1.728 1.112A14.02 14.02 0 018.945 5.38a.241.241 0 010 .314c-.211.203-.418.348-.675.565-1.703 1.43-2.73 5.24-2.746 5.711V12s-.999-5.38-3.498-7.14z" fill="#F59E0B"/>
+                            </svg>
+                        </div>
+                        <div class="app-text"><span class="app-name">FamPay</span><span class="app-sub">Tap to open</span></div>
+                    </button>
+
+                    <button class="app-btn">
+                        <div class="app-icon phonepe-icon">
+                            <svg width="20" height="20" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2">
+                                <circle cx="-25.926" cy="41.954" r="29.873" fill="#fff" transform="rotate(-76.714 -48.435 5.641) scale(8.56802)"/>
+                                <path d="M372.164 189.203c0-10.008-8.576-18.593-18.584-18.593h-34.323l-78.638-90.084c-7.154-8.577-18.592-11.439-30.03-8.577l-27.17 8.577c-4.292 1.43-5.723 7.154-2.862 10.007l85.8 81.508H136.236c-4.293 0-7.154 2.861-7.154 7.154v14.292c0 10.016 8.585 18.592 18.592 18.592h20.015v68.639c0 51.476 27.17 81.499 72.931 81.499 14.292 0 25.739-1.431 40.03-7.146v45.753c0 12.87 10.016 22.886 22.885 22.886h20.015c4.293 0 8.577-4.293 8.577-8.586V210.648h32.893c4.292 0 7.145-2.861 7.145-7.145v-14.3zM280.65 312.17c-8.576 4.292-20.015 5.723-28.591 5.723-22.886 0-34.324-11.438-34.324-37.176v-68.639h62.915v100.092z" fill="#5f259f" fill-rule="nonzero"/>
+                            </svg>
+                        </div>
+                        <div class="app-text"><span class="app-name">PhonePe</span><span class="app-sub">Tap to open</span></div>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- CUSTOM TOAST NOTIFICATION -->
+    <div class="custom-toast" id="cancelToast">
+        <div class="toast-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </div>
+        <div class="toast-message">Payment Cancelled Successfully</div>
+    </div>
+
+    <!-- MODERN SUCCESS MODAL -->
+    <div class="modal-overlay" id="successModal">
+        <div class="success-card">
+            <div class="success-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h2 class="success-title">Payment Successful</h2>
+            <p class="success-subtitle">Your transaction has been securely processed.</p>
+            
+            <div class="success-amount"><span>₹</span>1.00</div>
+            
+            <div class="success-details">
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID</span>
+                    <span class="detail-value"># ZUF4CFE9B2...</span>
+                </div>
+                <div class="detail-row" style="align-items: flex-end;">
+                    <span class="detail-label">Date</span>
+                    <span class="detail-value">Just now</span>
+                </div>
+            </div>
+
+            <button class="close-modal-btn" onclick="closeSuccessModal()">Back to Home</button>
+        </div>
+    </div>
+
+    <!-- CANCEL LOADING OVERLAY -->
+    <div class="cancel-overlay" id="cancelOverlay">
+        <div class="cancel-box">
+            <div class="spinner"></div>
+            <div class="cancel-text">Cancelling...</div>
+        </div>
+    </div>
+
+    <script>
+        // Success Modal Logic
+        const successModal = document.getElementById('successModal');
+
+        function openSuccessModal() {
+            successModal.classList.add('active');
+        }
+
+        function closeSuccessModal() {
+            successModal.classList.remove('active');
+        }
+
+        successModal.addEventListener('click', (e) => {
+            if (e.target === successModal) {
+                closeSuccessModal();
+            }
+        });
+
+        // Cancel Loading & Toast Logic
+        const cancelOverlay = document.getElementById('cancelOverlay');
+        const cancelToast = document.getElementById('cancelToast');
+        const cancelBtn = document.querySelector('.cancel-btn');
+
+        function triggerCancel() {
+            // Show loading animation
+            cancelOverlay.classList.add('active');
+            cancelBtn.style.pointerEvents = 'none'; // Disable button while loading
+
+            // Simulate a network request for 1.5 seconds
+            setTimeout(() => {
+                // Hide loading
+                cancelOverlay.classList.remove('active');
+                
+                // Show custom toast instead of ugly alert
+                cancelToast.classList.add('show');
+                
+                // Re-enable button
+                cancelBtn.style.pointerEvents = 'auto';
+
+                // Hide toast after 3 seconds
+                setTimeout(() => {
+                    cancelToast.classList.remove('show');
+                    // Optional: Redirect here
+                    // window.location.href = '/';
+                }, 3000);
+
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
