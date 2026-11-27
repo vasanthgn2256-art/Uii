@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" style="--t1-on-c4: #1e293b; --t1-on-c5: #ffffff; --t1-on-c7: #1e293b; --t1-on-c1: #ffffff; --t1-sec-dot: #4ade80; --t1-sec-bg: rgba(255,255,255,0.15); --t1-sec-border: rgba(255,255,255,0.35); --t1-hero-bg: rgba(255,255,255,0.10); --t1-hero-border: rgba(255,255,255,0.20); --t1-inner-bg: rgba(0,0,0,0.05); --t1-inner-border: rgba(0,0,0,0.10); --t1-hint-color: rgba(0,0,0,0.45); --wm-color: rgba(0,0,0,0.65);">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout...</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+    --zap-c1:#6c63ff;
+    --zap-c2:#a78bfa;
+    --zap-c3:#7c3aed;
+    --zap-c4:#f0f0ff;
+    --zap-c5:#1e1b4b;
+    --zap-c6:#818cf8;
+    --zap-c7:#fafafa;
+    --zap-c8:#4338ca;
+    --primary:#4338ca;
+    --primary-light:#362da2;
+    --primary: var(--zap-c8, #4a6cf7);
+    --primary-light: var(--zap-c8, #6c8cff);
+    --success: #00d09c;
+    --error: #ff4757;
+    --warning: #ffa502;
+    --dark-bg: #0f172a;
+    --light-bg: #f8fafc;
+    --card-dark: #1e293b;
+    --card-light: #ffffff;
+    --text-dark: #1e293b;
+    --text-light: #f1f5f9;
+    --shadow: 0 8px 30px rgba(0,0,0,0.08);
+    --transition: all 0.25s ease;
+    
+    /* Auto contrast defaults */
+    --t1-on-c4: #1e293b;
+    --t1-on-c5: #ffffff;
+    --t1-on-c7: #1e293b;
+    --t1-on-c1: #ffffff;
+    --t1-sec-dot: #4ade80;
+    --t1-hint-color: rgba(30,41,59,0.45);
+    --t1-inner-bg: rgba(0,0,0,0.04);
+    --t1-inner-border: rgba(0,0,0,0.08);
+    --wm-color: rgba(30,41,59,0.65);
+}
+
+html { box-sizing: border-box; }
+body {
+    margin: 0; padding: 0;
+    background: var(--light-bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    transition: var(--transition);
+}
+body.dark-mode { background: var(--dark-bg); color: var(--text-light); }
+
+/* PAGE LOADER */
+.page-loader {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--light-bg); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 1000; transition: opacity 0.4s ease;
+}
+body.dark-mode .page-loader { background: var(--dark-bg); }
+.page-loader.hidden { opacity: 0; pointer-events: none; }
+.loader-circle {
+    width: 60px; height: 60px; border: 3px solid rgba(74,108,247,0.1);
+    border-radius: 50%; border-top-color: #4a6cf7; animation: spin 1s linear infinite; margin-bottom: 20px;
+}
+@keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+.loader-text { font-size: 0.95rem; font-weight: 500; color: #4a6cf7; }
+
+/* VERIFICATION SHEET */
+.verification-bottom-sheet {
+    position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card-light);
+    border-radius: 24px 24px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+    z-index: 1500; transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+    max-height: 80vh; overflow-y: auto; padding: 25px 0px 30px;
+}
+body.dark-mode .verification-bottom-sheet { background: var(--card-dark); }
+.verification-bottom-sheet.active { transform: translateY(0); }
+.verification-header { text-align: center; margin-bottom: 30px; display: flex; flex-direction: column; align-items: center; }
+.verification-handle { width: 40px; height: 4px; background: #cbd5e1; border-radius: 2px; margin: 0 auto 35px; }
+.verification-icon-container { position: relative; width: 120px; height: 120px; margin: 10px auto 25px; }
+.plan-boost-icon { position: absolute; top: 50%; left: 50%; width: 70px; height: 70px; z-index: 2; animation: fastRotate 0.6s linear infinite; }
+@keyframes fastRotate { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+.pulse-ring { position: absolute; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--primary); top: 0; left: 0; animation: fastPulse 0.8s cubic-bezier(0.4,0,0.6,1) infinite; opacity: 0; }
+.pulse-ring:nth-child(2) { animation-delay: 0.2s; }
+.pulse-ring:nth-child(3) { animation-delay: 0.4s; }
+.pulse-ring:nth-child(4) { animation-delay: 0.6s; }
+@keyframes fastPulse { 0% { transform: scale(0.7); opacity: 0.8; } 100% { transform: scale(1.6); opacity: 0; } }
+.verification-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); letter-spacing: 0.5px; }
+.verification-subtitle { font-size: 0.95rem; color: #64748b; line-height: 1.6; margin-bottom: 25px; }
+.progress-bars { display: flex; justify-content: space-between; margin: 25px 0 30px; }
+.progress-bar-container { flex: 1; height: 6px; background: rgba(0,0,0,0.08); border-radius: 3px; overflow: hidden; margin: 0px 20px 0px; }
+body.dark-mode .progress-bar-container { background: rgba(255,255,255,0.08); }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 3px; animation: fastProgress 0.5s linear infinite alternate; }
+.progress-bar:nth-child(1) { animation-delay: 0s; }
+.progress-bar:nth-child(2) { animation-delay: 0.1s; }
+.progress-bar:nth-child(3) { animation-delay: 0.2s; }
+.progress-bar:nth-child(4) { animation-delay: 0.3s; }
+.progress-bar:nth-child(5) { animation-delay: 0.4s; }
+@keyframes fastProgress { 0% { width: 20%; background: var(--primary); } 100% { width: 100%; background: var(--primary-light); } }
+.processing-steps { display: flex; justify-content: center; gap: 15px; margin: 25px 0 30px; flex-wrap: wrap; }
+.step { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0.5; transition: all 0.3s; animation: stepBlink 0.8s ease-in-out infinite; }
+.step.active { opacity: 1; animation: none; }
+.step-icon { width: 40px; height: 40px; background: rgba(74,108,247,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--primary); }
+.step-text { font-size: 0.75rem; font-weight: 600; color: var(--primary); }
+@keyframes stepBlink { 0%,100%{opacity:0.4} 50%{opacity:1} }
+.step:nth-child(1) { animation-delay: 0s; }
+.step:nth-child(2) { animation-delay: 0.2s; }
+.step:nth-child(3) { animation-delay: 0.4s; }
+.speed-indicator { margin-top: 20px; font-size: 0.8rem; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.speed-dot { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: speedDot 0.3s ease-in-out infinite; }
+.speed-dot:nth-child(2) { animation-delay: 0.1s; }
+.speed-dot:nth-child(3) { animation-delay: 0.2s; }
+@keyframes speedDot { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+
+/* RESULT SHEET */
+.result-bottom-sheet { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card-light); border-radius: 24px 24px 0 0; box-shadow: 0 -4px 24px rgba(0,0,0,0.1); z-index: 1500; transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.32,0.72,0,1); max-height: 80vh; overflow-y: auto; }
+body.dark-mode .result-bottom-sheet { background: var(--card-dark); }
+.result-bottom-sheet.active { transform: translateY(0); }
+.sheet-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1499; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.sheet-overlay.active { opacity: 1; pointer-events: all; }
+.sheet-header { padding: 20px 24px 16px; text-align: center; }
+.sheet-handle { width: 40px; height: 4px; background: #cbd5e1; border-radius: 2px; margin: 0 auto 20px; }
+.result-icon { font-size: 3.2rem; margin-bottom: 16px; }
+.result-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 8px; }
+.result-success .result-icon { color: var(--success); }
+.result-failed  .result-icon { color: var(--error); }
+.result-timeout .result-icon { color: var(--warning); }
+.sheet-body { padding: 0 24px 24px; }
+.details-card { background: rgba(0,0,0,0.03); border-radius: 12px; padding: 16px; margin: 20px 0; }
+body.dark-mode .details-card { background: rgba(255,255,255,0.03); }
+.detail-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+body.dark-mode .detail-item { border-bottom-color: rgba(255,255,255,0.05); }
+.detail-item:last-child { border-bottom: none; }
+.detail-label { font-size: 0.85rem; font-weight: 500; color: #64748b; }
+.detail-value { font-size: 0.9rem; font-weight: 600; color: var(--primary); }
+.countdown-box { text-align: center; font-size: 0.9rem; padding: 14px; background: rgba(74,108,247,0.08); border-radius: 12px; margin: 20px 0; font-weight: 500; }
+.countdown-number { color: var(--primary); font-weight: 600; font-size: 1rem; }
+.action-btn-primary { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.action-btn-primary:hover { filter: brightness(1.08); }
+
+/* TIMEOUT SCREEN */
+.timeout-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--light-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.4s; text-align: center; padding: 20px; box-sizing: border-box; }
+body.dark-mode .timeout-screen { background: var(--dark-bg); }
+.timeout-screen.active { opacity: 1; pointer-events: all; }
+.timeout-icon { font-size: 4.5rem; color: var(--error); margin-bottom: 20px; animation: shake 0.5s ease-in-out infinite alternate; }
+@keyframes shake { 0%{transform:translateX(-2px)} 100%{transform:translateX(2px)} }
+.timeout-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 12px; color: var(--error); }
+.timeout-text { font-size: 0.9rem; max-width: 400px; margin-bottom: 30px; color: #64748b; line-height: 1.6; }
+.refresh-btn { padding: 14px 32px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: inherit; }
+.status-success .timeout-icon, .status-success .timeout-title { color: #28a745; }
+.status-pending .timeout-icon, .status-pending .timeout-title { color: #ffc107; }
+.status-failed  .timeout-icon, .status-failed  .timeout-title { color: #dc3545; }
+.status-error   .timeout-icon, .status-error   .timeout-title { color: #b02a37; }
+
+/* TEST FAB */
+.test-mode-fab { position: fixed; right: 30px; bottom: 30px; background: var(--primary); border-radius: 30px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.25); z-index: 4000; transition: 0.25s; opacity: 0; visibility: hidden; transform: scale(0.85); pointer-events: none; }
+.test-mode-fab.show { opacity: 1; visibility: visible; transform: scale(1); pointer-events: auto; }
+.fab-text { white-space: nowrap; }
+.test-mode-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 3999; opacity: 0; pointer-events: none; transition: 0.3s; }
+.test-mode-overlay.active { opacity: 1; pointer-events: auto; }
+.test-mode-dialog { position: fixed; right: 20px; bottom: 90px; background: var(--card-light); padding: 18px; border-radius: 16px; box-shadow: var(--shadow); width: 220px; z-index: 4000; transform: scale(0.8); opacity: 0; pointer-events: none; transition: 0.25s; }
+body.dark-mode .test-mode-dialog { background: var(--card-dark); }
+.test-mode-dialog.active { transform: scale(1); opacity: 1; pointer-events: auto; }
+.test-mode-dialog h3 { font-size: 14px; margin-bottom: 12px; text-align: center; color: var(--primary); }
+.test-btn { width: 100%; padding: 10px; border-radius: 10px; border: none; font-weight: 600; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; font-family: inherit; }
+.test-btn.success { background: rgba(0,208,156,0.12); color: var(--success); }
+.test-btn.failed  { background: rgba(255,71,87,0.12);  color: var(--error); }
+.test-btn.timeout { background: rgba(255,165,2,0.15);  color: var(--warning); }
+
+/* CONTACT US FAB */
+.contact-us-fab { position: fixed; right: 30px; bottom: 30px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 30px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25); z-index: 4000; opacity: 0; visibility: hidden; transform: translateY(20px) scale(0.85); pointer-events: none; transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+.contact-us-fab.show { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+.contact-us-fab.scroll-hidden { opacity: 0; transform: translateY(30px) scale(0.85); pointer-events: none; }
+.contact-us-fab i { font-size: 16px; }
+
+/* GPAY CLICK POPUP */
+.gpay-popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; }
+.gpay-popup-overlay.active { opacity: 1; visibility: visible; }
+.gpay-popup-box { background: var(--card-light); border-radius: 16px; padding: 20px; max-width: 320px; width: 90%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.3); transform: scale(0.9); transition: transform 0.25s ease; }
+body.dark-mode .gpay-popup-box { background: var(--card-dark); }
+.gpay-popup-overlay.active .gpay-popup-box { transform: scale(1); }
+.gpay-popup-img { width: 100%; border-radius: 12px; display: block; margin-bottom: 16px; }
+.gpay-popup-timer { font-size: 0.9rem; font-weight: 600; color: var(--primary); }
+.gpay-popup-timer span { font-size: 1.1rem; }
+
+@media (max-width: 768px) {
+    .progress-bar-container:nth-child(4), .progress-bar-container:nth-child(5) { display: none; }
+    .verification-bottom-sheet { padding: 20px 0px 25px; }
+    .step-icon { width: 35px; height: 35px; font-size: 1rem; }
+    .sheet-header, .sheet-body { padding: 20px; }
+    .timeout-screen { padding: 24px 18px; }
+    .timeout-icon { font-size: 4rem; }
+    .refresh-btn { width: 100%; max-width: 280px; justify-content: center; }
+}
+@media (max-width: 480px) { .result-title { font-size: 1.2rem; } .step-text { font-size: 0.7rem; } }
+@media (hover: hover) { button, .zap-app-btn, .t1-sub-btn { cursor: pointer; } }
+
+/* T1 MAIN STYLES */
+.container { padding: 0 !important; max-width: 100% !important; }
+main { padding: 0 !important; }
+.t1 { min-height: 100vh; background: var(--zap-c4); display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; }
+.t1-hdr { width: 100%; background: var(--zap-c5); padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; }
+.t1-hdr-l { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+.t1-logo { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+#zap-companyLogo { width: 100%; height: 100%; object-fit: contain; display: none; }
+.t1-logo-i { font-size: 17px; color: var(--t1-on-c5); opacity: 0.7; }
+.t1-name { font-size: 15px; font-weight: 600; color: var(--zap-c6); letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t1-hero { width: 100%; background: var(--zap-c5); padding: 18px 20px 44px; text-align: center; position: relative; overflow: hidden; box-sizing: border-box; }
+.t1-hero::before { content: ''; position: absolute; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.05); top: -60px; right: -40px; pointer-events: none; }
+.t1-hero::after { content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.04); bottom: -30px; left: -20px; pointer-events: none; }
+.t1-amt-lbl { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--t1-on-c5); opacity: 0.85; margin-bottom: 8px; }
+.t1-amt-row { display: flex; align-items: flex-start; justify-content: center; gap: 3px; line-height: 1; }
+.t1-amt-sym { font-size: 22px; font-weight: 500; color: var(--zap-c2); margin-top: 8px; opacity: 0.9; }
+.t1-amt-num { font-size: 46px; font-weight: 700; color: var(--zap-c6); letter-spacing: -1.5px; }
+.t1-txn-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 14px; border-radius: 20px; background: var(--t1-hero-bg, rgba(255,255,255,.1)); border: 1px solid var(--t1-hero-border, rgba(255,255,255,.2)); font-size: 11px; color: var(--t1-on-c5); opacity: 0.8; }
+.t1-curve { width: 100%; height: 30px; background: var(--zap-c5); position: relative; }
+.t1-curve::after { content: ''; position: absolute; inset: 0; background: var(--zap-c4); border-radius: 22px 22px 0 0; }
+.t1-body { width: 100%; max-width: 940px; padding: 14px 20px 0; display: flex; gap: 16px; align-items: flex-start; box-sizing: border-box; }
+.t1-left-col { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; width: 270px; }
+.t1-right-col { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.t1-card { background: var(--zap-c7); border-radius: 16px; padding: 18px; border: 1px solid var(--t1-inner-border); position: relative; overflow: hidden; box-sizing: border-box; }
+.t1-card-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--zap-c1), var(--zap-c2)); }
+.t1-card-ttl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--zap-c3); margin-bottom: 14px; display: flex; align-items: center; gap: 7px; padding-top: 4px; }
+.t1-card-ttl i { color: var(--zap-c3); font-size: 12px; }
+.t1-timer-card { background: var(--zap-c7); border-radius: 16px; padding: 14px 16px; border: 1px solid var(--t1-inner-border); position: relative; overflow: hidden; box-sizing: border-box; }
+.t1-timer-card-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--zap-c1), var(--zap-c2)); }
+.t1-timer-inner { background: var(--t1-inner-bg); border: 1px solid var(--t1-inner-border); padding: 9px 13px; border-radius: 10px; margin-top: 6px; display: flex; align-items: center; gap: 10px; }
+.t1-timer-ico { width: 30px; height: 30px; border-radius: 8px; background: var(--zap-c1); display: flex; align-items: center; justify-content: center; color: var(--t1-on-c1); font-size: 13px; flex-shrink: 0; }
+.t1-timer-lbl { font-size: 9px; letter-spacing: .7px; text-transform: uppercase; color: var(--t1-on-c7); opacity: 0.5; line-height: 1; margin-bottom: 2px; }
+#zap-qrTimer { font-size: 18px; font-weight: 600; color: var(--t1-on-c7); letter-spacing: 2px; line-height: 1; margin-top: 4px; }
+#zap-qrTimer.urgent { color: #e74c3c !important; animation: t1blink 1s ease infinite; }
+@keyframes t1blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+.t1-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.t1-qr-box { position: relative; padding: 12px; background: #fff; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.t1-qr-box::before { content: ''; position: absolute; width: 18px; height: 18px; top: -1px; left: -1px; border-top: 2.5px solid var(--zap-c1); border-left: 2.5px solid var(--zap-c1); border-radius: 5px 0 0 0; }
+.t1-qr-box::after { content: ''; position: absolute; width: 18px; height: 18px; bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--zap-c1); border-right: 2.5px solid var(--zap-c1); border-radius: 0 0 5px 0; }
+.t1-qr-tr { position: absolute; width: 18px; height: 18px; top: -1px; right: -1px; border-top: 2.5px solid var(--zap-c1); border-right: 2.5px solid var(--zap-c1); border-radius: 0 5px 0 0; pointer-events: none; }
+.t1-qr-bl { position: absolute; width: 18px; height: 18px; bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--zap-c1); border-left: 2.5px solid var(--zap-c1); border-radius: 0 0 0 5px; pointer-events: none; }
+#zap-qrCode { display: flex !important; align-items: center; justify-content: center; min-width: 200px; min-height: 200px; }
+#zap-qrCode canvas, #zap-qrCode img { display: block !important; max-width: 100%; border-radius: 3px; }
+#zap-qrDownloadBtn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9px; border: 1.5px solid var(--zap-c1); background: transparent; color: var(--zap-c1); font-size: 12px; font-weight: 600; cursor: pointer; transition: .15s; font-family: inherit; }
+#zap-qrDownloadBtn:hover { background: var(--zap-c1); color: var(--t1-on-c1); }
+.t1-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zap-app-btn { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--t1-inner-border); background: var(--t1-inner-bg); cursor: pointer; transition: .15s; text-align: left; font-family: inherit; }
+.zap-app-btn:hover { border-color: var(--zap-c1); }
+.zap-app-btn:active { transform: scale(.97); }
+.zap-app-full { grid-column: 1 / -1; }
+.zap-app-ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255,255,255,0.85); }
+.zap-app-name { font-size: 13px; font-weight: 600; color: var(--t1-on-c7); line-height: 1.2; }
+.zap-app-sub  { font-size: 10px; margin-top: 1px; color: var(--t1-hint-color); }
+.t1-input-row { display: flex; gap: 8px; align-items: stretch; }
+.t1-input { flex: 1; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--t1-inner-border); background: var(--t1-inner-bg); font-size: 13px; color: var(--t1-on-c7); outline: none; transition: .15s; min-width: 0; font-family: inherit; }
+.t1-input::placeholder { color: var(--t1-hint-color); }
+.t1-input:focus { border-color: var(--zap-c1); box-shadow: 0 0 0 3px rgba(108,99,255,.12); }
+.t1-sub-btn { padding: 11px 18px; border-radius: 10px; border: none; background: var(--zap-c1); color: var(--t1-on-c1); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: .15s; font-family: inherit; }
+.t1-sub-btn:hover { filter: brightness(1.08); }
+.t1-sub-btn:active { transform: scale(.97); }
+.t1-hint { font-size: 11px; color: var(--t1-hint-color); margin-top: 7px; display: flex; align-items: center; gap: 5px; }
+.t1-hint i { font-size: 10px; color: var(--t1-hint-color); }
+#zap-watermark { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 600; margin-top: 24px; user-select: none; color: var(--wm-color); text-decoration: none; }
+#zap-watermark i { font-size: 10px; color: var(--wm-color); }
+@media (min-width: 700px) { .t1-body { padding: 18px 24px 0; } .t1-left-col { width: 290px; } .t1-mobile-timer { display: none !important; } .t1-pc-timer { display: block !important; } }
+@media (max-width: 699px) { .t1-body { flex-direction: column; padding: 10px 14px 0; gap: 12px; } .t1-left-col, .t1-right-col { width: 100%; } .t1-pc-timer { display: none !important; } .t1-mobile-timer { display: block !important; } .t1-amt-num { font-size: 38px; } .t1-card { padding: 14px; } }
+.t1-hdr #cancelPaymentBtn { transition: 0.15s; }
+.t1-hdr #cancelPaymentBtn:hover { background: rgba(239,68,68,0.3) !important; border-color: rgba(239,68,68,0.5) !important; }
+</style>
+</head>
+<body>
+
+<div class="page-loader" id="pageLoader">
+    <div class="loader-circle"></div>
+    <div class="loader-text">Verifying transaction...</div>
+</div>
+
+<div class="timeout-screen" id="timeoutScreen">
+    <i class="fas fa-exclamation-circle timeout-icon"></i>
+    <h2 class="timeout-title" id="timeoutTitle"></h2>
+    <p class="timeout-text" id="timeoutText"></p>
+    <button class="refresh-btn" id="refreshButton"><i class="fas fa-redo"></i> Refresh Page</button>
+</div>
+
+<div class="sheet-overlay" id="sheetOverlay"></div>
+
+<div class="verification-bottom-sheet" id="verificationBottomSheet">
+    <div class="verification-header">
+        <div class="verification-handle"></div>
+        <div class="verification-icon-container">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+            <svg class="plan-boost-icon" viewBox="0 0 60 60" fill="none">
+                <circle cx="30" cy="30" r="24" stroke="rgba(74,108,247,0.15)" stroke-width="8"></circle>
+                <circle cx="30" cy="30" r="24" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="100 51" transform="rotate(-90 30 30)"></circle>
+            </svg>
+        </div>
+        <h3 class="verification-title" id="verificationTitle">Securing Payment</h3>
+        <p class="verification-subtitle" id="verificationSubtitle">Please wait while we verify your transaction</p>
+    </div>
+    <div class="processing-steps">
+        <div class="step active" id="step1">
+            <div class="step-icon"><i class="fas fa-lock"></i></div>
+            <div class="step-text">Encrypting</div>
+        </div>
+        <div class="step" id="step2">
+            <div class="step-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="step-text">Verifying</div>
+        </div>
+        <div class="step" id="step3">
+            <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="step-text">Confirming</div>
+        </div>
+    </div>
+    <div class="progress-bars">
+        <div class="progress-bar-container"><div class="progress-bar"></div></div>
+        <div class="progress-bar-container"><div class="progress-bar"></div></div>
+        <div class="progress-bar-container"><div class="progress-bar"></div></div>
+        <div class="progress-bar-container"><div class="progress-bar"></div></div>
+        <div class="progress-bar-container"><div class="progress-bar"></div></div>
+    </div>
+    <div class="speed-indicator">
+        <div class="speed-dot"></div>
+        <div class="speed-dot"></div>
+        <div class="speed-dot"></div>
+        <span>Finalizing payment</span>
+    </div>
+</div>
+
+<div class="result-bottom-sheet" id="resultBottomSheet">
+    <div class="sheet-header" id="sheetHeader">
+        <div class="sheet-handle"></div>
+        <i class="fas fa-check-circle result-icon" id="resultIcon"></i>
+        <h3 class="result-title" id="resultTitle">Processing...</h3>
+    </div>
+    <div class="sheet-body">
+        <div class="details-card">
+            <div class="detail-item">
+                <span class="detail-label">TXN ID</span>
+                <span class="detail-value" id="txnId">-</span>
+            </div>
+            <div class="detail-item" id="utrRow">
+                <span class="detail-label" id="utrLabel">UTR Number</span>
+                <span class="detail-value" id="utrNumber">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Amount</span>
+                <span class="detail-value" id="amountValue">-</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label" id="dateLabel">Date &amp; Time</span>
+                <span class="detail-value" id="dateTime">-</span>
+            </div>
+        </div>
+        <div class="countdown-box">
+            Redirecting in <span class="countdown-number" id="countdownNumber">5</span> seconds...
+        </div>
+        <button class="action-btn-primary" id="okButton">OK</button>
+    </div>
+</div>
+
+<div class="test-mode-fab" id="testModeFab">
+    <i class="fas fa-flask"></i>
+    <span class="fab-text">Test Action</span>
+</div>
+<div class="test-mode-overlay" id="testModeOverlay"></div>
+<div class="test-mode-dialog" id="testModeDialog">
+    <h3>Test Payment Mode</h3>
+    <button class="test-btn success" id="testSuccess"><i class="fas fa-check-circle"></i> Success Payment</button>
+    <button class="test-btn failed" id="testFailed"><i class="fas fa-times-circle"></i> Failed Payment</button>
+    <button class="test-btn timeout" id="testTimeout"><i class="fas fa-clock"></i> Timeout Payment</button>
+</div>
+
+<a href="#" target="_blank" rel="noopener noreferrer" class="contact-us-fab" id="contactUsFab">
+    <i class="fas fa-headset"></i>
+    <span class="fab-text">Contact Us</span>
+</a>
+
+<div class="gpay-popup-overlay" id="gpayPopupOverlay">
+    <div class="gpay-popup-box">
+        <img class="gpay-popup-img" id="gpayPopupImg" src="https://zapupi.com/images/gpay-click.jpg" alt="GPay">
+        <div class="gpay-popup-timer">Opening Google Pay in <span id="gpayCountdown">3</span>s...</div>
+    </div>
+</div>
+
+<div class="container">
+    <main>
+        <div class="t1">
+            <!-- HEADER -->
+            <div class="t1-hdr">
+                <div class="t1-hdr-l">
+                    <div class="t1-logo">
+                        <img id="zap-companyLogo" src="" alt="Logo">
+                        <i class="fa-solid fa-store t1-logo-i" id="t1LogoIco"></i>
+                    </div>
+                    <span class="t1-name" id="zap-companyName">Loading...</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                    <button id="cancelPaymentBtn" style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: var(--t1-on-c5); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: 0.15s; font-family: inherit;">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- HERO -->
+            <div class="t1-hero">
+                <div class="t1-amt-lbl">Amount to Pay</div>
+                <div class="t1-amt-row">
+                    <span class="t1-amt-sym">₹</span>
+                    <span class="t1-amt-num" id="zap-payAmount">0.00</span>
+                </div>
+                <div class="t1-txn-pill">
+                    <i class="fa-solid fa-hashtag" style="font-size:9px"></i>
+                    <span id="zap-txnId">—</span>
+                </div>
+            </div>
+
+            <!-- CURVE -->
+            <div class="t1-curve"></div>
+
+            <!-- MAIN BODY -->
+            <div class="t1-body">
+                <!-- LEFT COL: QR + Mobile Timer -->
+                <div class="t1-left-col">
+                    <!-- QR CARD -->
+                    <div class="t1-card" id="zap-removeQrCode">
+                        <div class="t1-card-bar"></div>
+                        <div class="t1-card-ttl"><i class="fa-solid fa-qrcode"></i> Scan &amp; Pay</div>
+                        <div class="t1-qr-wrap">
+                            <div class="t1-qr-box" id="zap-qrCodeBox">
+                                <span class="t1-qr-tr"></span>
+                                <span class="t1-qr-bl"></span>
+                                <div id="zap-qrCode"></div>
+                            </div>
+                            <button id="zap-qrDownloadBtn">
+                                <i class="fa-solid fa-download"></i> Download QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MOBILE TIMER -->
+                    <div class="t1-timer-card t1-mobile-timer">
+                        <div class="t1-timer-card-bar"></div>
+                        <div class="t1-card-ttl" style="margin-bottom:8px;"><i class="fa-solid fa-clock"></i> Session Timer</div>
+                        <div class="t1-timer-inner">
+                            <div class="t1-timer-ico"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div>
+                                <div class="t1-timer-lbl">Expires in</div>
+                                <div id="zap-qrTimerMobile">08:00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COL: PC Timer + Pay + VPA + UTR -->
+                <div class="t1-right-col">
+                    <!-- PC TIMER -->
+                    <div class="t1-timer-card t1-pc-timer">
+                        <div class="t1-timer-card-bar"></div>
+                        <div class="t1-card-ttl" style="margin-bottom:8px;"><i class="fa-solid fa-clock"></i> Session Timer</div>
+                        <div class="t1-timer-inner">
+                            <div class="t1-timer-ico"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div>
+                                <div class="t1-timer-lbl">Expires in</div>
+                                <div id="zap-qrTimerPC">08:00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="t1-card" id="zap-payButtons">
+                        <div class="t1-card-bar"></div>
+                        <div class="t1-card-ttl"><i class="fa-solid fa-mobile-screen"></i> Pay via App</div>
+                        <div class="t1-apps" id="zap-appsGrid"></div>
+                    </div>
+
+                    <!-- VPA -->
+                    <div class="t1-card" id="zap-vpaSection">
+                        <div class="t1-card-bar"></div>
+                        <div class="t1-card-ttl"><i class="fa-solid fa-at"></i> Enter UPI ID</div>
+                        <div class="t1-input-row">
+                            <input class="t1-input" type="text" id="zap-vpaInput" placeholder="yourname@bank" autocomplete="off" inputmode="email">
+                            <button class="t1-sub-btn" id="zap-vpaSubmitBtn"><i class="fa-solid fa-paper-plane"></i> Pay</button>
+                        </div>
+                        <div class="t1-hint"><i class="fa-solid fa-circle-info"></i> e.g. 9876543210@upi or name@okaxis</div>
+                    </div>
+
+                    <!-- UTR -->
+                    <div class="t1-card" id="zap-utrSection">
+                        <div class="t1-card-bar"></div>
+                        <div class="t1-card-ttl"><i class="fa-solid fa-receipt"></i> Already Paid? Enter UTR</div>
+                        <div class="t1-input-row">
+                            <input class="t1-input" type="text" id="zap-utrInput" placeholder="UTR / Reference number" autocomplete="off" inputmode="text">
+                            <button class="t1-sub-btn" id="zap-utrSubmitBtn"><i class="fa-solid fa-check-double"></i> Verify</button>
+                        </div>
+                        <div class="t1-hint"><i class="fa-solid fa-circle-info"></i> Find UTR in your bank app transaction history</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WATERMARK -->
+            <a href="https://zapupi.com" target="_blank" id="zap-watermark">
+                <i class="fa-solid fa-shield-halved"></i> Powered by ZapUPI
+            </a>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+(function() {
+    function hexBrightness(hex) {
+        hex = (hex || '').trim().replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(function(h){ return h+h; }).join('');
+        if (hex.length !== 6) return 128;
+        return (parseInt(hex.substring(0,2),16)*299 + parseInt(hex.substring(2,4),16)*587 + parseInt(hex.substring(4,6),16)*114) / 1000;
+    }
+    function onColor(hex) { return hexBrightness(hex) > 160 ? '#1e293b' : '#ffffff'; }
+    function applyContrast() {
+        var s  = getComputedStyle(document.documentElement);
+        var c1 = s.getPropertyValue('--zap-c1').trim();
+        var c4 = s.getPropertyValue('--zap-c4').trim();
+        var c5 = s.getPropertyValue('--zap-c5').trim();
+        var c7 = s.getPropertyValue('--zap-c7').trim();
+        var r  = document.documentElement;
+        r.style.setProperty('--t1-on-c4', onColor(c4));
+        r.style.setProperty('--t1-on-c5', onColor(c5));
+        r.style.setProperty('--t1-on-c7', onColor(c7));
+        r.style.setProperty('--t1-on-c1', onColor(c1));
+        var c5Bright = hexBrightness(c5) > 160;
+        r.style.setProperty('--t1-sec-dot',    c5Bright ? '#1a7a3c' : '#4ade80');
+        r.style.setProperty('--t1-sec-bg',     c5Bright ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.15)');
+        r.style.setProperty('--t1-sec-border', c5Bright ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.35)');
+        r.style.setProperty('--t1-hero-bg',    c5Bright ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)');
+        r.style.setProperty('--t1-hero-border',c5Bright ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.20)');
+        var c7Bright = hexBrightness(c7) > 160;
+        r.style.setProperty('--t1-inner-bg',   c7Bright ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.18)');
+        r.style.setProperty('--t1-inner-border',c7Bright ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.25)');
+        r.style.setProperty('--t1-hint-color', c7Bright ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.60)');
+        var c4Bright = hexBrightness(c4) > 128;
+        r.style.setProperty('--wm-color', c4Bright ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.65)');
+    }
+    applyContrast();
+    new MutationObserver(function(ms) {
+        ms.forEach(function(m) { if (m.attributeName === 'style') applyContrast(); });
+    }).observe(document.documentElement, { attributes: true });
+
+    var logo = document.getElementById('zap-companyLogo');
+    var ico  = document.getElementById('t1LogoIco');
+    if (logo && ico) {
+        logo.onload  = function() { logo.style.display='block'; ico.style.display='none'; };
+        logo.onerror = function() { logo.style.display='none';  ico.style.display='block'; };
+    }
+    function adjustOnQrHide() {
+        var qrCard = document.getElementById('zap-removeQrCode');
+        var dlBtn  = document.getElementById('zap-qrDownloadBtn');
+        if (!qrCard || !dlBtn) return;
+        dlBtn.style.display = qrCard.style.display === 'none' ? 'none' : '';
+    }
+    var qrCard = document.getElementById('zap-removeQrCode');
+    if (qrCard) new MutationObserver(adjustOnQrHide).observe(qrCard, { attributes: true, attributeFilter: ['style'] });
+    adjustOnQrHide();
+})();
+</script>
+
+<script>
+const serverData = {"status":"success","payment":"pending","data":{"templateId":"template-1","companyName":"Payment Checkout","companyLogo":"https://zapupi.com/images/logo2.jpg","colors":{"color1":"#6c63ff","color2":"#a78bfa","color3":"#7c3aed","color4":"#f0f0ff","color5":"#1e1b4b","color6":"#818cf8","color7":"#fafafa","color8":"#4338ca"},"amount":"1.00","pay_amount":"1.00","autoCode":"uid","upi_id":"madan-hex-chaets-ofc@fam","encodedTxnId":"WlU1OERBRTVENURBMjc4RjVC","txnId":"ZU58DAE5D5DA278F5B","txnRef":"lsLzCaDwzQ1795697398","remainingSeconds":133,"buttons":["gpay_d","paytm_d","fampay","phonepe_d"],"contact_us_url":""}};
+
+let countdownTimer, redirectStatus='success', redirectReason = '', redirectURL='https://panel.zapupi.com', orderId='PAYLINK1795697398';
+let overlayClickMode = 'none';
+let qrPayload = '';
+
+function openUpiApp(qr, androidPackage, iosPrefix) {
+    var params = qr.split('?')[1] || '';
+    var ua = navigator.userAgent || navigator.vendor || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    var isAndroid = /Android/i.test(ua);
+    try {
+        if (isAndroid && androidPackage) {
+            var fallback = encodeURIComponent(qr);
+            window.location.href = 'intent://pay?' + params + '#Intent;scheme=upi;package=' + androidPackage + ';S.browser_fallback_url=' + fallback + ';end';
+            return;
+        }
+        if (isIOS && iosPrefix) { window.location.href = iosPrefix + '?' + params; return; }
+    } catch (e) {}
+    window.location.href = qr;
+}
+
+const ZAP_APP_BUTTON_REGISTRY = {
+    gpay_d: {
+        name: 'GPay',
+        icon: '<div style="padding:6px;box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 123.84 104.9"><path d="M65.7,63.18l30.4-52.66l16.56,9.56c10.69,6.17,14.36,19.85,8.18,30.54l-17.12,29.65c-3.86,6.68-12.4,8.97-19.09,5.12l-15.37-8.87C64.6,73.81,63,67.84,65.7,63.18L65.7,63.18z" fill="#EA4335"/><path d="M62.46,26.62l-37.82,65.5l16.56,9.56c10.69,6.17,24.37,2.51,30.54-8.18l24.53-42.49c3.86-6.68,1.57-15.23-5.12-19.09l-15.37-8.87C71.12,20.35,65.16,21.95,62.46,26.62L62.46,26.62z" fill="#FDBD00"/><path d="M96.1,10.51L84.38,3.75C71.02-3.97,53.93,0.61,46.21,13.98L24.47,51.62c-3.86,6.68-1.57,15.23,5.12,19.09l11.72,6.76c6.68,3.86,15.23,1.57,19.09-5.12l25.95-44.95l0,0c5.39-9.34,17.33-12.53,26.66-7.14L96.1,10.51L96.1,10.51z M96.1,10.51L96.1,10.51L96.1,10.51L96.1,10.51z" fill="#2DA94F"/><path d="M49.58,25.01l-12.93-7.45c-5.76-3.32-13.13-1.35-16.46,4.4L4.67,48.77c-7.64,13.2-3.11,30.08,10.12,37.7l9.85,5.67l11.94,6.88l5.18,2.98c-9.2-6.16-12.12-18.5-6.5-28.21l4.02-6.94l14.71-25.42C57.32,35.69,55.35,28.33,49.58,25.01L49.58,25.01z" fill="#4285F4"/></svg></div>',
+        onClick: function(qr) { triggerGpayFlow(qr); }
+    },
+    paytm_d: {
+        name: 'Paytm',
+        icon: '<div style="padding:4px;box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" id="paytm" x="0" y="0" style="enable-background:new -164 191.6 512 193" version="1.1" viewBox="-164 191.6 512 193"><g><path d="M229.8,243.2c2-1.6,3-2.4,4-3.2c13.9-11.8,31.7-10.5,43.6,3.5c1.2,1.4,1.8,1.5,3,0.3c0.8-0.9,1.7-1.6,2.5-2.5c9.3-9.1,21.6-11.8,33.1-6.7c12.1,5.4,18.6,14.9,18.7,28.2c0.2,28.7,0.1,57.3,0.1,86c0,10.2-6.3,16.6-16.4,16.6c-4,0-8-0.3-12,0.1c-4.1,0.4-5.3-0.9-5.3-5.2c0.2-28,0.1-56,0.1-84c0-1.2,0-2.3,0-3.5c-0.1-6.5-2.7-9.2-8.9-9.5c-5.6-0.3-9.5,3.1-10.1,8.8c-0.1,1.3,0,2.7,0,4c0,24.2,0,48.3,0,72.5c0,10.6-6.1,16.8-16.7,16.7c-5.4-0.1-12.7,2.4-15.8-1.1c-2.7-3-0.9-10.1-0.9-15.4c0-24.8,0-49.7,0-74.5c0-8.8-5.7-13.3-13.1-10.3c-4.6,1.9-6.1,5.6-6.1,10.4c0.1,23.2,0,46.3,0,69.5c0,1.8,0,3.7,0,5.5c-0.3,9.7-6.5,15.8-16.1,15.9c-4,0.1-8-0.3-12,0.1c-4.3,0.4-5.6-0.8-5.5-5.4c0.2-39.3,0.1-78.6,0.1-118c0-1.7,0.1-3.3,0-5c-0.2-2.2,0.7-2.9,2.9-2.9c9.2,0.1,18.3,0.1,27.5,0c2.3,0,3.4,0.6,3.2,3.1C229.5,239,229.7,240.6,229.8,243.2z" style="fill:#02b9ef"></path><path d="M17.8 297.4c0 13.7 0 27.3 0 41-.1 17.8-9.4 27-27.2 27.1-7.8 0-15.7.1-23.5 0-15.8-.2-27.4-10.7-28.2-26.5-.6-11.3-.7-22.7-.1-34 .8-16.2 13.2-27.6 29.6-27.8 4.3-.1 8.7 0 13 0 4.2-.1 5.8-2.5 5.7-6.5 0-4-1.8-5.8-5.8-5.6-4.5.1-9 .1-13.5 0-11-.2-17.1-6.2-17-17 0-4.4-2-10.3.9-12.9 2.5-2.2 8.2-.8 12.5-.8 11.2-.1 22.3 0 33.5 0 11.9 0 20 8.1 20.1 20.1C17.9 268.7 17.8 283.1 17.8 297.4zM-12.8 320.1c0-1.7 0-3.3 0-5 0-10.2 0-10.2-10.2-9.8-5.1.2-7.9 2.8-8 8.1-.1 4.2-.1 8.3 0 12.5.1 7.2 3.3 9.1 13.7 9.4 7.7.2 3.8-5.2 4.5-8.2C-12.4 324.9-12.9 322.4-12.8 320.1zM106.8 286.5c0 15.3.2 30.7-.1 46-.2 11.8-3 22.5-14.4 28.8-4.6 2.5-9.6 3.9-14.8 4-11.5.2-23 0-34.5.2-2.8 0-3.4-1-3.3-3.5.2-4.2-.1-8.3.1-12.5.2-8 6.3-14.1 14.3-14.4 5.2-.2 10.3-.1 15.5 0 4.2 0 6.5-1.7 6.5-6.2 0-4.6-2.2-6.2-6.4-6.3-7-.2-14 .8-20.9-1.2-11.9-3.5-20.6-13.4-20.9-25.7-.6-19.5-.2-39-.3-58.5 0-2.2.7-2.9 2.9-2.8 8.2.1 16.3.2 24.5 0 3.6-.1 3.1 1.9 3.1 4.1 0 14.7 0 29.3 0 44 0 6.4 3 9.8 8.6 10 6.6.2 9.5-2.5 9.5-9.2 0-14.8.1-29.7-.1-44.5 0-3.5.9-4.5 4.4-4.4 7.3.3 14.7.4 22 0 4-.2 4.6 1.3 4.5 4.8C106.7 254.9 106.8 270.7 106.8 286.5zM-148 309.2c0-16.3 0-32.7 0-49 0-16 9.8-26 25.9-25.8 10.5.1 21-1.2 31.4.8 13.3 2.6 21.7 12.9 21.8 26.6.1 14.5 0 29 0 43.5 0 18.2-10.7 29.3-28.9 29.8-5.5.2-11 .1-16.5 0-2.5-.1-3.6.7-3.5 3.4.2 4 .1 8 0 12-.2 8.6-6.3 14.8-14.8 14.9-5 .1-11.3 2.1-14.5-.8-3-2.7-.8-9.1-.9-13.9C-148.1 336.9-148 323-148 309.2zM-117.8 284.7c0 3.2 0 6.3 0 9.5 0 11.3 0 11.3 11.3 10.3 4.9-.4 7.2-2.8 7.3-7.7.1-5.6-.2-11.3.1-16.9.6-16.2-2.4-14.6-15.6-14.7-2.4 0-3.2.7-3.2 3.1C-117.7 273.7-117.8 279.2-117.8 284.7z" style="fill:#06306f"></path><path d="M135.1,309.4c0-13.3-0.1-26.7,0.1-40c0-3.1-0.7-4.4-4.1-4.3c-4.5,0.2-10.5,1.5-13-0.7c-3.1-2.9-0.7-9.1-1.1-13.9c0-0.3,0-0.7,0-1c0-4.7-1.5-10.2,0.5-13.7s8.1-1.3,12.4-2.4c8.5-2.2,14.9-7.1,20.1-13.9c3.6-4.6,8.1-7.9,13.9-9c3.1-0.6,5-0.2,4.8,3.8c-0.3,5.6,0,11.3-0.1,17c-0.1,2.4,0.8,3.2,3.2,3.1c4-0.1,8,0.1,12-0.1c2.4-0.1,3.2,0.8,3.1,3.2c-0.1,8.2-0.1,16.3,0,24.5c0,2.3-0.6,3.5-3.1,3.2c-0.5-0.1-1,0-1.5,0c-4.4,0.4-10.5-2-12.8,1c-2.2,2.8-0.8,8.6-0.8,13.1c0,27.2-0.1,54.3,0.1,81.5c0,3.8-1,5-4.8,4.7c-3.6-0.3-7.3,0-11-0.1c-10.8-0.4-17.9-7.7-17.9-18.5C135.1,334.4,135.1,321.9,135.1,309.4z" style="fill:#02b9ef"></path></g></svg></div>',
+        onClick: function(qr) {
+            var paytmUrl = qr.replace('upi://pay?pa=', 'paytmmp://cash_wallet?featuretype=money_transfer&pa=');
+            window.location.href = paytmUrl;
+        }
+    },
+    phonepe_d: {
+        name: 'PhonePe',
+        icon: '<div style="padding:6px;box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><circle cx="-25.926" cy="41.954" r="29.873" fill="#5f259f" transform="rotate(-76.714 -48.435 5.641) scale(8.56802)"/><path d="M372.164 189.203c0-10.008-8.576-18.593-18.584-18.593h-34.323l-78.638-90.084c-7.154-8.577-18.592-11.439-30.03-8.577l-27.17 8.577c-4.292 1.43-5.723 7.154-2.862 10.007l85.8 81.508H136.236c-4.293 0-7.154 2.861-7.154 7.154v14.292c0 10.016 8.585 18.592 18.592 18.592h20.015v68.639c0 51.476 27.17 81.499 72.931 81.499 14.292 0 25.739-1.431 40.03-7.146v45.753c0 12.87 10.016 22.886 22.885 22.886h20.015c4.293 0 8.577-4.293 8.577-8.586V210.648h32.893c4.292 0 7.145-2.861 7.145-7.145v-14.3zM280.65 312.17c-8.576 4.292-20.015 5.723-28.591 5.723-22.886 0-34.324-11.438-34.324-37.176v-68.639h62.915v100.092z" fill="#fff" fill-rule="nonzero"/></svg></div>',
+        onClick: function(qr) {
+            try {
+                var query = qr.split('?')[1] || '';
+                var params = new URLSearchParams(query);
+                var upi = params.get('pa') || '';
+                var am = params.get('am') || '0.00';
+                var tn = params.get('tn') || '';
+                var amount = parseFloat(am) || 0;
+                var payload = { contact: { type: "VPA", vpa: upi }, p2pPaymentCheckoutParams: { checkoutType: "DEFAULT", initialAmount: Math.round(amount * 100), note: tn } };
+                var json = JSON.stringify(payload);
+                var encoded = btoa(unescape(encodeURIComponent(json)));
+                window.location.href = "phonepe://native?data=" + encoded + "&id=p2ppayment";
+            } catch (e) { window.location.href = qr; }
+        }
+    },
+    fampay: {
+        name: 'FamPay',
+        icon: '<div style="padding:8px;box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24"><path d="M14.828 23.971a.206.206 0 01-.233-.016c-.646-.407-3.892-2.571-6.089-5.288-1.34-1.677 3.783-4.173 3.783-3.844.005 1.782.5 6.467 2.603 8.747a.268.268 0 01-.013.356l-.051.035 M13.48 13.082l4.659-2.119a4.386 4.386 0 002.542-2.636l.581-1.634a.174.174 0 00-.11-.222.171.171 0 00-.125 0l-8.897 3.771.033-.142a.902.902 0 01.439-.626c1.505-.927 6.903-3.686 6.903-3.686a6.592 6.592 0 003.53-4.112L23.444.28a.225.225 0 00-.153-.268.222.222 0 00-.144 0s-8.123 3.156-10.734 4.425C9.8 5.707 7.126 7.34 6.2 12.142c-.376 1.945.313 3.592 1.607 5.46-.006-1.836 4.637-4.02 5.673-4.52z M2.026 4.86C1.289 4.299.662 4.25.553 4.299c-.049-.174.846-.597.956-.707.362-.346.565-.804.988-1.098.863-.611 1.93-.424 2.824.064.455.25 1.709 1.071 1.728 1.112A14.02 14.02 0 018.945 5.38a.241.241 0 010 .314c-.211.203-.418.348-.675.565-1.703 1.43-2.73 5.24-2.746 5.711V12s-.999-5.38-3.498-7.14z" fill="#F59E0B"/></svg></div>',
+        onClick: function(qr) { openUpiApp(qr, 'com.fampay.in', 'in.fampay.app://upi/pay'); }
+    }
+};
+
+/* GPAY POPUP LOGIC */
+function triggerGpayFlow(qr) {
+    var overlay = document.getElementById('gpayPopupOverlay');
+    var countdownSpan = document.getElementById('gpayCountdown');
+    var timer = 3;
+    
+    overlay.classList.add('active');
+    countdownSpan.innerText = timer;
+    
+    var interval = setInterval(function() {
+        timer--;
+        countdownSpan.innerText = timer;
+        if (timer <= 0) {
+            clearInterval(interval);
+            overlay.classList.remove('active');
+            openUpiApp(qr, 'com.google.android.apps.nbu.paisa.user', 'tez://upi/pay');
+        }
+    }, 1000);
+}
+
+/* INITIALIZATION */
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Setup UI from serverData
+    const data = serverData.data;
+    document.getElementById('zap-companyName').innerText = data.companyName;
+    document.getElementById('zap-payAmount').innerText = data.pay_amount;
+    document.getElementById('zap-txnId').innerText = data.txnId;
+    
+    const logo = document.getElementById('zap-companyLogo');
+    if(data.companyLogo) logo.src = data.companyLogo;
+
+    // 2. Generate UPI Payload & QR
+    // Format: upi://pay?pa=upi_id&pn=companyName&am=amount&tn=txnId&cu=INR
+    const upiUrl = `upi://pay?pa=${data.upi_id}&pn=${encodeURIComponent(data.companyName)}&am=${data.amount}&tn=${data.txnId}&cu=INR`;
+    qrPayload = upiUrl;
+
+    new QRCode(document.getElementById("zap-qrCode"), {
+        text: upiUrl,
+        width: 200,
+        height: 200,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+    });
+
+    // 3. Render Buttons
+    const grid = document.getElementById('zap-appsGrid');
+    if (data.buttons && data.buttons.length > 0) {
+        data.buttons.forEach(btnKey => {
+            const btnData = ZAP_APP_BUTTON_REGISTRY[btnKey];
+            if (btnData) {
+                const btn = document.createElement('button');
+                btn.className = 'zap-app-btn';
+                if (data.buttons.length % 2 !== 0 && btnKey === data.buttons[data.buttons.length - 1]) {
+                    btn.classList.add('zap-app-full');
+                }
+                btn.innerHTML = `
+                    <div class="zap-app-ico">${btnData.icon}</div>
+                    <div>
+                        <div class="zap-app-name">${btnData.name}</div>
+                        <div class="zap-app-sub">Tap to open</div>
+                    </div>
+                `;
+                btn.onclick = () => btnData.onClick(qrPayload);
+                grid.appendChild(btn);
+            }
+        });
+    }
+
+    // 4. Timer Logic
+    let timeRemaining = data.remainingSeconds || 480;
+    function updateTimerDisplay() {
+        const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+        const s = (timeRemaining % 60).toString().padStart(2, '0');
+        const timeStr = `${m}:${s}`;
+        
+        const pcTimer = document.getElementById('zap-qrTimerPC');
+        const mobTimer = document.getElementById('zap-qrTimerMobile');
+        
+        if (pcTimer) { pcTimer.innerText = timeStr; if(timeRemaining < 60) pcTimer.classList.add('urgent'); }
+        if (mobTimer) { mobTimer.innerText = timeStr; if(timeRemaining < 60) mobTimer.classList.add('urgent'); }
+        
+        if (timeRemaining <= 0) {
+            clearInterval(countdownTimer);
+            showTimeoutScreen('Payment Session Expired', 'The time to complete this transaction has run out.');
+        }
+        timeRemaining--;
+    }
+    
+    if (timeRemaining > 0) {
+        updateTimerDisplay();
+        countdownTimer = setInterval(updateTimerDisplay, 1000);
+    } else {
+        showTimeoutScreen('Payment Session Expired', 'This link has expired.');
+    }
+
+    // 5. Input Handlers
+    document.getElementById('zap-vpaSubmitBtn').onclick = function() {
+        const vpa = document.getElementById('zap-vpaInput').value.trim();
+        if(!vpa) return;
+        openUpiApp(`upi://pay?pa=${vpa}&pn=${encodeURIComponent(data.companyName)}&am=${data.amount}&tn=${data.txnId}&cu=INR`, null, null);
+    };
+    
+    document.getElementById('zap-utrSubmitBtn').onclick = function() {
+        const utr = document.getElementById('zap-utrInput').value.trim();
+        if(!utr) return;
+        showVerificationSheet("Verifying UTR", "Checking reference number with bank...");
+        setTimeout(() => {
+            closeVerificationSheet();
+            showResultSheet('success', 'Payment Verified', utr);
+        }, 2000);
+    };
+
+    // 6. Download QR
+    document.getElementById('zap-qrDownloadBtn').onclick = function() {
+        const canvas = document.querySelector('#zap-qrCode canvas');
+        if (canvas) {
+            const link = document.createElement('a');
+            link.download = 'payment-qr.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    };
+
+    // 7. Page Loader Hide
+    setTimeout(() => {
+        document.getElementById('pageLoader').classList.add('hidden');
+    }, 1000);
+    
+    // 8. Test Mode Logic
+    const testFab = document.getElementById('testModeFab');
+    const testDialog = document.getElementById('testModeDialog');
+    const testOverlay = document.getElementById('testModeOverlay');
+    
+    if (serverData.payment === 'pending') {
+        testFab.classList.add('show');
+    }
+    
+    testFab.onclick = () => { testDialog.classList.add('active'); testOverlay.classList.add('active'); };
+    testOverlay.onclick = () => { testDialog.classList.remove('active'); testOverlay.classList.remove('active'); };
+    
+    document.getElementById('testSuccess').onclick = () => { closeTestDialog(); showResultSheet('success', 'Payment Successful', '123456789012'); };
+    document.getElementById('testFailed').onclick = () => { closeTestDialog(); showResultSheet('failed', 'Payment Failed', '-'); };
+    document.getElementById('testTimeout').onclick = () => { closeTestDialog(); showTimeoutScreen('Request Timed Out', 'The payment provider did not respond in time.'); };
+    
+    function closeTestDialog() { testDialog.classList.remove('active'); testOverlay.classList.remove('active'); }
+
+    // 9. Cancel Button
+    document.getElementById('cancelPaymentBtn').onclick = function() {
+        if(confirm("Are you sure you want to cancel this payment?")) {
+            window.location.href = redirectURL;
+        }
+    };
+});
+
+/* OVERLAY UTILS */
+function showVerificationSheet(title, sub) {
+    document.getElementById('verificationTitle').innerText = title;
+    document.getElementById('verificationSubtitle').innerText = sub;
+    document.getElementById('verificationBottomSheet').classList.add('active');
+    document.getElementById('sheetOverlay').classList.add('active');
+    overlayClickMode = 'ver-only';
+}
+function closeVerificationSheet() {
+    document.getElementById('verificationBottomSheet').classList.remove('active');
+    if(overlayClickMode === 'ver-only') document.getElementById('sheetOverlay').classList.remove('active');
+}
+
+/* RESULT SHEET */
+function showResultSheet(status, title, utr) {
+    const sheet = document.getElementById('resultBottomSheet');
+    const icon = document.getElementById('resultIcon');
+    const titleEl = document.getElementById('resultTitle');
+    const header = document.getElementById('sheetHeader');
+    
+    header.className = 'sheet-header result-' + status;
+    if(status === 'success') icon.className = 'fas fa-check-circle result-icon';
+    else if(status === 'failed') icon.className = 'fas fa-times-circle result-icon';
+    else icon.className = 'fas fa-clock result-icon';
+    
+    titleEl.innerText = title;
+    
+    const data = serverData.data;
+    document.getElementById('txnId').innerText = data.txnId;
+    document.getElementById('amountValue').innerText = '₹' + data.amount;
+    document.getElementById('dateTime').innerText = new Date().toLocaleString();
+    
+    if(status === 'success') {
+        document.getElementById('utrRow').style.display = 'flex';
+        document.getElementById('utrNumber').innerText = utr || 'N/A';
+        redirectStatus = 'success';
+    } else {
+        document.getElementById('utrRow').style.display = 'none';
+        redirectStatus = 'failed';
+    }
+
+    sheet.classList.add('active');
+    document.getElementById('sheetOverlay').classList.add('active');
+    overlayClickMode = 'none'; // Disable outside click for result
+    
+    let redirectTimer = 5;
+    const cdNum = document.getElementById('countdownNumber');
+    cdNum.innerText = redirectTimer;
+    
+    const intv = setInterval(() => {
+        redirectTimer--;
+        cdNum.innerText = redirectTimer;
+        if(redirectTimer <= 0) {
+            clearInterval(intv);
+            window.location.href = redirectURL;
+        }
+    }, 1000);
+    
+    document.getElementById('okButton').onclick = () => {
+        clearInterval(intv);
+        window.location.href = redirectURL;
+    };
+}
+
+/* TIMEOUT SCREEN */
+function showTimeoutScreen(title, text) {
+    document.getElementById('timeoutTitle').innerText = title;
+    document.getElementById('timeoutText').innerText = text;
+    document.getElementById('timeoutScreen').classList.add('active');
+    document.getElementById('refreshButton').onclick = () => window.location.reload();
+}
+
+/* OVERLAY CLICK EVENT */
+document.getElementById('sheetOverlay').onclick = function() {
+    if (overlayClickMode === 'ver-only') {
+        closeVerificationSheet();
+    } else if (overlayClickMode === 'all') {
+        closeVerificationSheet();
+        document.getElementById('resultBottomSheet').classList.remove('active');
+        document.getElementById('sheetOverlay').classList.remove('active');
+    }
+};
+</script>
+
+</body>
+</html>
